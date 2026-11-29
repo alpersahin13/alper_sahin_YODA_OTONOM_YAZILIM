@@ -1,0 +1,10 @@
+===== SÜRÜŞ VERİSİ ANALİZ RAPORU =====
+Toplam ölçüm sayısı (dosyadaki)   : 61
+Geçerli ölçüm sayısı              : 59
+Eksik (hız değeri boş) ölçüm      : 2
+Ortalama hız                      : 15.72 km/h
+Maksimum hız                      : 34.4 km/h (41. saniyede)
+Aracın durduğu süre (hız = 0)     : 15 saniye
+Hız limiti (30 km/h) aşım sayısı  : 9 ölçüm
+Yaklaşık kat edilen mesafe (bonus): 257.69 metre
+=======================================

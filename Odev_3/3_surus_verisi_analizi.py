@@ -1,35 +1,13 @@
-"""
-3_surus_verisi_analizi.py - Sürüş Verisi Analizi
-
-surus_verisi.csv dosyasındaki saniyelik hız ölçümlerini okur ve
-ortalama hız, maksimum hız, duruş süresi, hız limiti aşımı ve
-yaklaşık kat edilen mesafeyi hesaplar.
-Sonuçlar hem ekrana yazdırılır hem de sonuc.txt dosyasına kaydedilir.
-
-Çalıştırma:  python 3_surus_verisi_analizi.py
-(surus_verisi.csv dosyası bu .py dosyasıyla aynı klasörde olmalıdır.)
-"""
-
 import os
 
-# Dosyaları programın bulunduğu klasörde arıyoruz. Böylece program
-# terminalde hangi klasörden çalıştırılırsa çalıştırılsın dosyayı bulur.
 PROGRAM_KLASORU = os.path.dirname(os.path.abspath(__file__))
 VERI_DOSYASI = os.path.join(PROGRAM_KLASORU, "surus_verisi.csv")
 SONUC_DOSYASI = os.path.join(PROGRAM_KLASORU, "sonuc.txt")
 
-HIZ_LIMITI = 30  # km/h
+HIZ_LIMITI = 30
 
 
 def veriyi_oku(dosya_yolu):
-    """CSV dosyasını okur.
-
-    Döndürdüğü değerler:
-      olcumler      -> [(zaman, hiz), ...] şeklinde geçerli ölçümlerin listesi
-      eksik_sayisi  -> hız değeri boş olan satır sayısı
-      hatali_sayisi -> hiç okunamayan (bozuk) satır sayısı
-    Dosya bulunamazsa FileNotFoundError fırlatır (main içinde yakalanır).
-    """
     olcumler = []
     eksik_sayisi = 0
     hatali_sayisi = 0
@@ -37,13 +15,12 @@ def veriyi_oku(dosya_yolu):
     with open(dosya_yolu, "r", encoding="utf-8") as dosya:
         satirlar = dosya.readlines()
 
-    # satirlar[0] başlık satırıdır (zaman_s,hiz_kmh), bu yüzden 1'den başlıyoruz.
     for satir in satirlar[1:]:
-        satir = satir.strip()       # Satır sonundaki \n ve boşlukları temizle
-        if satir == "":             # Dosyanın sonundaki boş satırları atla
+        satir = satir.strip()
+        if satir == "":
             continue
 
-        parcalar = satir.split(",")  # "15,25.6" -> ["15", "25.6"]
+        parcalar = satir.split(",")
 
         try:
             zaman = int(parcalar[0].strip())
@@ -51,7 +28,6 @@ def veriyi_oku(dosya_yolu):
             hatali_sayisi += 1
             continue
 
-        # "15," satırı ["15", ""] olur; yani hız kısmı boş string'tir.
         if len(parcalar) < 2 or parcalar[1].strip() == "":
             eksik_sayisi += 1
             continue
@@ -67,8 +43,6 @@ def veriyi_oku(dosya_yolu):
     return olcumler, eksik_sayisi, hatali_sayisi
 
 
-# ---------- Her hesaplama ayrı bir fonksiyonda ----------
-
 def ortalama_hiz_hesapla(olcumler):
     if not olcumler:
         return 0.0
@@ -77,19 +51,15 @@ def ortalama_hiz_hesapla(olcumler):
 
 
 def maksimum_hiz_bul(olcumler):
-    """En yüksek hızı ve bu hıza ilk ulaşılan saniyeyi döndürür."""
     en_yuksek_zaman, en_yuksek_hiz = olcumler[0]
     for zaman, hiz in olcumler:
-        if hiz > en_yuksek_hiz:  # > kullandığım için eşitlikte ilk saniye kalır
+        if hiz > en_yuksek_hiz:
             en_yuksek_hiz = hiz
             en_yuksek_zaman = zaman
     return en_yuksek_hiz, en_yuksek_zaman
 
 
 def durma_suresi_hesapla(olcumler):
-    """Hızın 0 olduğu ölçüm sayısını döndürür.
-    Ölçümler 1 saniye aralıklı olduğu için bu sayı aynı zamanda
-    aracın kaç saniye durduğunu gösterir."""
     durma_sayisi = 0
     for _, hiz in olcumler:
         if hiz == 0:
@@ -98,22 +68,14 @@ def durma_suresi_hesapla(olcumler):
 
 
 def limit_asimi_say(olcumler, limit=HIZ_LIMITI):
-    """Hızın limitin üzerinde (limit dahil değil) olduğu ölçüm sayısı."""
     return len([hiz for _, hiz in olcumler if hiz > limit])
 
 
 def mesafe_hesapla(olcumler):
-    """Bonus: Yaklaşık kat edilen mesafe (metre).
-    km/h -> m/s dönüşümü için 3.6'ya bölüyoruz. Her ölçüm 1 saniyeyi
-    temsil ettiği için m/s değerlerinin toplamı metre cinsinden mesafeyi verir."""
     return sum(hiz / 3.6 for _, hiz in olcumler)
 
 
-# ---------- Rapor ----------
-
 def rapor_olustur(olcumler, eksik_sayisi, hatali_sayisi):
-    """Tüm hesaplamaları yapar ve sonuçları satır listesi olarak döndürür.
-    Aynı satırlar hem ekrana hem dosyaya yazılır."""
     toplam_satir = len(olcumler) + eksik_sayisi + hatali_sayisi
     ortalama = ortalama_hiz_hesapla(olcumler)
     maks_hiz, maks_zaman = maksimum_hiz_bul(olcumler)

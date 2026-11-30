@@ -7,6 +7,7 @@ KAYIT_DOSYASI = os.path.join(PROGRAM_KLASORU, "hesaplar.json")
 ILK_HESAP_NUMARASI = 1001
 
 
+# Kullanıcıya gösterilecek hatalar için kendi hata sınıfımız
 class BankaHatasi(Exception):
     pass
 
@@ -16,8 +17,10 @@ class Hesap:
         self.sahip_adi = sahip_adi
         self.hesap_no = hesap_no
         self.bakiye = bakiye
+        # Varsayılan değer [] olsaydı tüm hesaplar aynı listeyi paylaşırdı
         self.gecmis = gecmis if gecmis is not None else []
 
+    # Her işlem tarih, tür, tutar ve yeni bakiye ile kaydedilir
     def _islem_kaydet(self, islem_turu, tutar):
         self.gecmis.append({
             "tarih": datetime.now().strftime("%d.%m.%Y %H:%M:%S"),
@@ -38,6 +41,7 @@ class Hesap:
 
     def para_cek(self, tutar, islem_turu="Para çekme"):
         self._tutari_kontrol_et(tutar)
+        # Yetersiz bakiye kontrolü
         if tutar > self.bakiye:
             raise BankaHatasi(
                 f"Yetersiz bakiye. Mevcut bakiye: {self.bakiye:.2f} TL, "
@@ -72,6 +76,7 @@ class Hesap:
         return cls(veri["sahip_adi"], veri["hesap_no"], veri["bakiye"], veri["gecmis"])
 
 
+# Tüm hesapları hesap_no -> Hesap sözlüğünde tutar
 class Banka:
     def __init__(self, kayit_dosyasi):
         self.kayit_dosyasi = kayit_dosyasi
@@ -98,6 +103,7 @@ class Banka:
             raise BankaHatasi("Bir hesaptan aynı hesaba transfer yapılamaz.")
         gonderen = self.hesap_bul(gonderen_no)
         alici = self.hesap_bul(alici_no)
+        # Önce çekiyoruz: bakiye yetmezse alıcıya hiç para eklenmez
         gonderen.para_cek(tutar, f"Transfer gönderildi -> {alici_no}")
         alici.para_yatir(tutar, f"Transfer alındı <- {gonderen_no}")
 
@@ -108,6 +114,7 @@ class Banka:
         for hesap in self.hesaplar.values():
             hesap.bakiye_goruntule()
 
+    # Bonus: hesaplar json dosyasına kaydedilir
     def kaydet(self):
         veri = {
             "sonraki_hesap_no": self.sonraki_hesap_no,
@@ -231,6 +238,7 @@ def main():
             _, islem_fonksiyonu = MENU[secim]
             try:
                 islem_fonksiyonu(banka)
+                # Her başarılı işlemden sonra dosyaya kaydet
                 banka.kaydet()
             except BankaHatasi as hata:
                 print(f"  Hata: {hata}")

@@ -13,12 +13,14 @@ def carp(sayi1, sayi2):
     return sayi1 * sayi2
 
 
+# Bölen 0 ise hata fırlatılır, menüde yakalanır
 def bol(sayi1, sayi2):
     if sayi2 == 0:
         raise ZeroDivisionError("Bir sayı sıfıra bölünemez.")
     return sayi1 / sayi2
 
 
+# Menü numarası -> (işlem adı, sembol, fonksiyon)
 ISLEMLER = {
     "1": ("Toplama", "+", topla),
     "2": ("Çıkarma", "-", cikar),
@@ -29,6 +31,7 @@ ISLEMLER = {
 
 def sayi_al(mesaj):
     while True:
+        # Virgüllü girişleri de kabul etmek için virgülü noktaya çeviriyoruz
         girdi = input(mesaj).strip().replace(",", ".")
         try:
             sayi = float(girdi)
@@ -36,6 +39,7 @@ def sayi_al(mesaj):
             print("  Uyarı: Lütfen geçerli bir sayı giriniz (örn: 12 veya 3.5).")
             continue
 
+        # inf veya nan gibi değerleri kabul etmiyoruz
         if not math.isfinite(sayi):
             print("  Uyarı: Lütfen sonlu bir sayı giriniz.")
             continue
@@ -65,6 +69,7 @@ def islem_yap(secim, gecmis):
 
     islem_metni = f"{sayi1:.2f} {sembol} {sayi2:.2f} = {sonuc:.2f}"
     print(f"Sonuç: {islem_metni}")
+    # Başarılı işlemler geçmiş listesine eklenir
     gecmis.append(islem_metni)
 
 
@@ -79,6 +84,7 @@ def gecmisi_goster(gecmis):
 
 
 def main():
+    # Yapılan işlemler bu listede tutulur
     gecmis = []
 
     try:

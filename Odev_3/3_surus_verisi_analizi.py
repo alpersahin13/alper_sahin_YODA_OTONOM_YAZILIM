@@ -1,5 +1,6 @@
 import os
 
+# Dosyaları programın bulunduğu klasörde arıyoruz
 PROGRAM_KLASORU = os.path.dirname(os.path.abspath(__file__))
 VERI_DOSYASI = os.path.join(PROGRAM_KLASORU, "surus_verisi.csv")
 SONUC_DOSYASI = os.path.join(PROGRAM_KLASORU, "sonuc.txt")
@@ -15,11 +16,13 @@ def veriyi_oku(dosya_yolu):
     with open(dosya_yolu, "r", encoding="utf-8") as dosya:
         satirlar = dosya.readlines()
 
+    # İlk satır başlık olduğu için atlanıyor
     for satir in satirlar[1:]:
         satir = satir.strip()
         if satir == "":
             continue
 
+        # "15,25.6" -> ["15", "25.6"]
         parcalar = satir.split(",")
 
         try:
@@ -28,6 +31,7 @@ def veriyi_oku(dosya_yolu):
             hatali_sayisi += 1
             continue
 
+        # Hız değeri boşsa eksik ölçüm olarak sayılır
         if len(parcalar) < 2 or parcalar[1].strip() == "":
             eksik_sayisi += 1
             continue
@@ -59,6 +63,7 @@ def maksimum_hiz_bul(olcumler):
     return en_yuksek_hiz, en_yuksek_zaman
 
 
+# Ölçümler 1 saniye aralıklı, bu yüzden her 0 hız 1 saniye duruş demek
 def durma_suresi_hesapla(olcumler):
     durma_sayisi = 0
     for _, hiz in olcumler:
@@ -71,6 +76,7 @@ def limit_asimi_say(olcumler, limit=HIZ_LIMITI):
     return len([hiz for _, hiz in olcumler if hiz > limit])
 
 
+# km/h -> m/s için 3.6'ya bölüp topluyoruz (metre)
 def mesafe_hesapla(olcumler):
     return sum(hiz / 3.6 for _, hiz in olcumler)
 
@@ -111,6 +117,7 @@ def sonuclari_kaydet(satirlar, dosya_yolu):
 def main():
     try:
         olcumler, eksik_sayisi, hatali_sayisi = veriyi_oku(VERI_DOSYASI)
+    # CSV dosyası yoksa program çökmeden uyarı verir
     except FileNotFoundError:
         print(f"Hata: '{os.path.basename(VERI_DOSYASI)}' dosyası bulunamadı.")
         print("Lütfen CSV dosyasının bu programla aynı klasörde olduğundan emin olun.")
